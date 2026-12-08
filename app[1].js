@@ -99,6 +99,7 @@ function clubOptions(sel) {
   return curSet().clubs.map(c => `<option value="${c.id}"${c.id === sel ? ' selected' : ''}>${esc(cname(c.name))}</option>`).join('');
 }
 function chips() {
+  if (!$('chips')) return;
   const c = curClub();
   $('chips').innerHTML = curSet().clubs.map(k => { const r = calc(k); return `<button class="chip" data-chip="${k.id}" aria-pressed="${c && k.id === c.id}"><b>${esc(cname(k.name))}</b><span>${r ? lab(r.idx) : '–'}</span></button>`; }).join('');
   const on = $('chips').querySelector('[aria-pressed=true]'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -137,7 +138,7 @@ function readCalc() {
   const c = curClub(); if (!c) return;
   c.w = fromW(parse($('cW').value)); c.bp = fromL(parse($('cBp').value)); c.len = fromL(parse($('cLen').value)); c.tgt = +$('cTgt').value;
   const nm = $('cName').value.trim(); if (nm && nm !== cname(c.name)) { c.name = nm; $('clubSel').innerHTML = clubOptions(c.id); }
-  save(); outCalc(); const ch = $('chips').querySelector('[aria-pressed=true]'); if (ch) { const r = calc(c); ch.innerHTML = `<b>${esc(cname(c.name))}</b><span>${r ? lab(r.idx) : '–'}</span>`; }
+  save(); outCalc(); const ch = $('chips')?.querySelector('[aria-pressed=true]'); if (ch) { const r = calc(c); ch.innerHTML = `<b>${esc(cname(c.name))}</b><span>${r ? lab(r.idx) : '–'}</span>`; }
 }
 function logList() {
   const c = curClub(), L = c ? c.log : [];
@@ -254,8 +255,8 @@ function all() { texts(); show(S.view || 'calc'); }
 document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.v)));
 document.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click', () => { S.unit = b.dataset.unit; save(); all(); }));
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { S.lang = b.dataset.lang; save(); all(); }));
-$('chips').addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if (!b) return; S.sel = b.dataset.chip; save(); fillCalc(); });
-$('setStd').addEventListener('click', () => { const s = curSet(), have = new Set(s.clubs.map(c => c.name)); let n = 0; const out = []; for (const [nm, l] of STD) { const ex = s.clubs.find(c => c.name === nm); if (ex) out.push(ex); else { out.push({ id: uid(), name: nm, len: l, w: null, bp: null, tgt: 33, log: [] }); n++; } } for (const c of s.clubs) if (!STD.some(x => x[0] === c.name)) out.push(c); s.clubs = out; save(); renderSets(); $('setTitle').textContent = s.name + ' – ' + t('std_added')(n); });
+$('chips')?.addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if (!b) return; S.sel = b.dataset.chip; save(); fillCalc(); });
+$('setStd')?.addEventListener('click', () => { const s = curSet(), have = new Set(s.clubs.map(c => c.name)); let n = 0; const out = []; for (const [nm, l] of STD) { const ex = s.clubs.find(c => c.name === nm); if (ex) out.push(ex); else { out.push({ id: uid(), name: nm, len: l, w: null, bp: null, tgt: 33, log: [] }); n++; } } for (const c of s.clubs) if (!STD.some(x => x[0] === c.name)) out.push(c); s.clubs = out; save(); renderSets(); $('setTitle').textContent = s.name + ' – ' + t('std_added')(n); });
 $('clubSel').addEventListener('change', e => { S.sel = e.target.value; save(); fillCalc(); });
 ['cW', 'cBp', 'cLen', 'cName'].forEach(id => $(id).addEventListener('input', readCalc));
 $('cTgt').addEventListener('change', readCalc);
