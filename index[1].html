@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swingweight-Calculator</title>
+<meta name="claude:search" content="Installierbare Handy-App zum Berechnen des Swingweights von Golfschlägern aus Gewicht und Balancepunkt. Sie plant Bleiband, Griffwechsel auf Midsize oder Oversize und Driver-Gewichtsschrauben, speichert mehrere Schlägersätze mit Vorher-Nachher-Protokoll und exportiert nach Excel oder CSV. Deutsch und Englisch, cm/g oder Zoll/Unzen, im Stil eines Messinstruments mit Skala und orangem Zeiger.">
+<meta name="theme-color" content="#141517">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Werkstatt-Messgerät, nüchtern und präzise
+   IDEA: Swingweight-Waage im Hosentaschenformat
+   PICTURE: lange Skala mit orangem Zeiger und grüner Zielmarke
+   COLOUR/TYPE: Aluminium, Schwarz, Signalorange; Geist
+   LAYOUT: Kopf mit Einheit/Sprache, Ablesewert, Eingaben, Tab-Leiste unten */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f7f7f8,#1d1f22);--ink:light-dark(#111214,#ececee);--mute:light-dark(#5d6068,#9a9da5);--line:light-dark(#c9cbd0,#33363b);--acc:#ff4f00;--ok:light-dark(#1d6b3a,#5cc48a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:600}
+h2{font-size:20px;margin:22px 0 10px;font-weight:600}
+.mute{color:var(--mute)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 0 6px}
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:36px;height:36px;border-radius:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{min-height:36px;padding:0 10px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tog{display:flex;gap:8px}
+</style>
+<header class="wrap top">
+ <div class="brand"><img src="icon-192.png" alt=""><h1>Swingweight-Calculator</h1></div>
+ <div class="tog">
+  <div class="seg" role="group" aria-label="Einheit"><button data-unit="metric">cm · g</button><button data-unit="imperial">in · oz</button></div>
+  <div class="seg" role="group" aria-label="Sprache"><button data-lang="de">DE</button><button data-lang="en">EN</button></div>
+ </div>
+</header>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.read{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-end}
+.big{font-size:clamp(56px,16vw,92px);line-height:.9;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.lab{font-size:13px;color:var(--mute)}
+.val{font-size:clamp(22px,6vw,30px);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.acc{color:var(--acc)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.fig{position:relative;height:92px;margin-top:16px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.msg{font-size:14px;color:var(--mute);margin:10px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:5px}
+input,select{width:100%;height:46px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:inherit;font-weight:500;cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.del{background:transparent;color:var(--bad);border-color:var(--line)}
+.view{display:none}.view.on{display:block}
+</style>
+<main class="wrap">
+
+<section id="v-calc" class="view on">
+ <style>
+ .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scroll-snap-type:x proximity;scrollbar-width:thin}
+ .chip{flex:none;scroll-snap-align:start;min-height:52px;min-width:72px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+ .chip b{font-size:15px;font-weight:600}.chip span{font-size:12px;color:var(--mute)}
+ .chip[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff}.chip[aria-pressed=true] span{color:#fff}
+ </style>
+ <div class="chips" id="chips" role="group" aria-label="Schläger"></div>
+ <div class="card" aria-live="polite">
+  <div class="read">
+   <div><div class="lab" data-t="sw">Swingweight</div><div class="big" id="sw">–</div></div>
+   <div><div class="lab" id="needLab">Bleiband</div><div class="val acc" id="need">–</div></div>
+   <div><div class="lab" data-t="newbp">Kontrolle: neuer Balancepunkt</div><div class="val" id="nbp">–</div></div>
+  </div>
+  <div class="fig"><svg id="scale" role="img" aria-label="Skala"></svg></div>
+  <p class="msg" id="msg"></p>
+ </div>
+ <div class="grid" style="margin-top:14px">
+  <div><label for="clubSel" data-t="club">Schläger</label><select id="clubSel"></select></div>
+  <div><label for="cName" data-t="name">Bezeichnung</label><input id="cName" type="text" maxlength="30"></div>
+  <div><label for="cW" id="lW">Gesamtgewicht</label><input id="cW" type="text" inputmode="decimal"></div>
+  <div><label for="cBp" id="lBp">Balancepunkt ab Griffende</label><input id="cBp" type="text" inputmode="decimal"></div>
+  <div><label for="cLen" id="lLen">Schlägerlänge</label><input id="cLen" type="text" inputmode="decimal"></div>
+  <div><label for="cTgt" data-t="target">Ziel</label><select id="cTgt"></select></div>
+ </div>
+ <div class="btns"><button class="btn sec" id="addClub" data-t="addClub">+ Schläger</button><button class="btn del" id="delClub" data-t="delClub">Schläger löschen</button></div>
+
+ <h2 data-t="logH">Protokoll</h2>
+ <div class="grid">
+  <div><label for="logKind" data-t="kind">Art</label><select id="logKind"></select></div>
+  <div style="grid-column:span 2"><label for="logNote" data-t="note">Notiz</label><input id="logNote" type="text" maxlength="80"></div>
+ </div>
+ <div class="btns"><button class="btn" id="logAdd" data-t="logAdd">Messung protokollieren</button></div>
+ <div id="logList"></div>
+</section>
+
+<style>
+.list{display:grid;gap:8px;margin-top:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.row.cur{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
+.row b{font-weight:600}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:500}
+tbody tr{cursor:pointer}
+.scroll{overflow-x:auto}
+.x{min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mute);font:inherit;font-size:14px;cursor:pointer}
+</style>
+<section id="v-sets" class="view">
+ <h2 data-t="setsH">Meine Sätze</h2>
+ <div id="setList" class="list"></div>
+ <div class="grid" style="margin-top:12px">
+  <div style="grid-column:span 2"><label for="setName" data-t="setName">Name des Satzes</label><input id="setName" type="text" maxlength="30"></div>
+ </div>
+ <div class="btns"><button class="btn" id="setNew" data-t="setNew">Neuer Satz</button><button class="btn sec" id="setRen" data-t="setRen">Aktuellen umbenennen</button><button class="btn del" id="setDel" data-t="setDel">Aktuellen löschen</button></div>
+ <div class="btns"><button class="btn sec" id="setStd" data-t="setStd">Fehlende Standardschläger ergänzen</button></div>
+ <h2 id="setTitle"></h2>
+ <div class="scroll"><table id="setTbl"></table></div>
+ <p class="msg" data-t="setHint">Zeile antippen, um den Schläger im Rechner zu öffnen.</p>
+</section>
+
+<section id="v-grip" class="view">
+ <h2 data-t="gripH">Griff-Rechner</h2>
+ <p class="msg" data-t="gripIntro">Was passiert mit dem Swingweight, wenn du einen schwereren Griff montierst? Ein schwererer Griff senkt das Swingweight.</p>
+ <div class="grid" style="margin-top:12px">
+  <div><label for="gOld" id="lgOld">Gewicht jetziger Griff</label><input id="gOld" type="text" inputmode="decimal"></div>
+  <div><label for="gPreset" data-t="gNewType">Neuer Griff</label><select id="gPreset"></select></div>
+  <div><label for="gNew" id="lgNew">Gewicht neuer Griff</label><input id="gNew" type="text" inputmode="decimal"></div>
+ </div>
+ <p class="msg" data-t="gripNote">Richtwerte: Standard ca. 50 g, Midsize ca. 62 g, Oversize/Jumbo ca. 72 g. Genaues Gewicht steht meist auf der Verpackung.</p>
+ <div class="card"><div class="read">
+  <div><div class="lab" data-t="before">Vorher</div><div class="val" id="gBefore">–</div></div>
+  <div><div class="lab" data-t="after">Nachher</div><div class="val acc" id="gAfter">–</div></div>
+  <div><div class="lab" id="gLeadLab">Bleiband danach</div><div class="val" id="gLead">–</div></div>
+ </div><p class="msg" id="gMsg"></p></div>
+ <h2 data-t="gripSet">Ganzer Satz mit neuem Griff</h2>
+ <div class="scroll"><table id="gripTbl"></table></div>
+</section>
+
+<section id="v-drv" class="view">
+ <h2 data-t="drvH">Driver-Gewichtsschrauben</h2>
+ <p class="msg" data-t="drvIntro">Statt Bleiband die Gewichtsschraube im Kopf tauschen. Gilt für den gewählten Schläger.</p>
+ <div class="grid" style="margin-top:12px">
+  <div><label for="dClub" data-t="club">Schläger</label><select id="dClub"></select></div>
+  <div><label for="dOld" id="ldOld">Jetzige Schraube</label><input id="dOld" type="text" inputmode="decimal"></div>
+  <div><label for="dNew" id="ldNew">Neue Schraube</label><input id="dNew" type="text" inputmode="decimal"></div>
+  <div><label for="dPos" id="ldPos">Abstand Schraube vom Schlägerende</label><input id="dPos" type="text" inputmode="decimal"></div>
+ </div>
+ <div class="card"><div class="read">
+  <div><div class="lab" data-t="before">Vorher</div><div class="val" id="dBefore">–</div></div>
+  <div><div class="lab" data-t="after">Nachher</div><div class="val acc" id="dAfter">–</div></div>
+  <div><div class="lab" id="dReqLab">Schraube für Ziel</div><div class="val" id="dReq">–</div></div>
+ </div><p class="msg" id="dMsg"></p></div>
+</section>
+
+<section id="v-exp" class="view">
+ <h2 data-t="expH">Export</h2>
+ <p class="msg" data-t="expIntro">Satz und Protokoll als Datei speichern oder per E-Mail, WhatsApp usw. teilen.</p>
+ <div class="btns">
+  <button class="btn acc" id="xShareX" data-t="xShareX">Excel teilen (E-Mail …)</button>
+  <button class="btn" id="xXlsx" data-t="xXlsx">Excel (.xlsx) speichern</button>
+  <button class="btn sec" id="xCsv" data-t="xCsv">CSV speichern</button>
+  <button class="btn sec" id="xCopy" data-t="xCopy">CSV kopieren</button>
+ </div>
+ <div class="grid" style="margin-top:12px"><div><label for="xScope" data-t="xScope">Umfang</label><select id="xScope"></select></div></div>
+ <h2 data-t="bakH">Datensicherung</h2>
+ <p class="msg" data-t="bakIntro">Alle Daten liegen nur auf diesem Gerät. Sicherung speichern, um sie auf ein neues Handy zu übertragen.</p>
+ <div class="btns"><button class="btn sec" id="bSave" data-t="bSave">Sicherung speichern</button><label class="btn sec" style="display:inline-flex;align-items:center;margin:0"><span data-t="bLoad">Sicherung laden</span><input id="bFile" type="file" accept=".json,application/json" hidden></label></div>
+ <p class="msg" id="xMsg" role="status"></p>
+ <h2 data-t="instH">Auf dem Handy installieren</h2>
+ <p class="msg" data-t="inst">Android/Chrome: Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“. Danach läuft die App auch offline.</p>
+</section>
+</main>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{min-height:60px;border:0;background:transparent;color:var(--mute);font:inherit;font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav.tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current=page]{color:var(--acc)}
+</style>
+<nav class="tabs" aria-label="Navigation">
+ <button data-v="calc"><svg viewBox="0 0 24 24"><path d="M3 17h18M12 17V6M7 6h10M5 6l-2 5h4zM19 6l-2 5h4z"/></svg><span data-t="tCalc">Rechner</span></button>
+ <button data-v="sets"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="tSets">Sätze</span></button>
+ <button data-v="grip"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="3"/><path d="M8 8h8M8 13h8"/></svg><span data-t="tGrip">Griff</span></button>
+ <button data-v="drv"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg><span data-t="tDrv">Driver</span></button>
+ <button data-v="exp"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><span data-t="tExp">Export</span></button>
+</nav>
+
+<script src="xlsx.full.min.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
