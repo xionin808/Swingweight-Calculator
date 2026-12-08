@@ -9,7 +9,7 @@ const GRIPS = [['std',50],['mid',62],['over',72],['own',null]];
 // ---------- Texte ----------
 const T = {
 de:{sw:'Swingweight',lead:'Bleiband bis',newbp:'Kontrolle: neuer Balancepunkt',club:'Schläger',name:'Bezeichnung',weight:'Gesamtgewicht',bp:'Balancepunkt ab Griffende',len:'Schlägerlänge',target:'Ziel',addClub:'+ Schläger',delClub:'Schläger löschen',logH:'Protokoll',kind:'Art',note:'Notiz',logAdd:'Messung protokollieren',k_before:'Vorher',k_after:'Nachher',k_meas:'Messung',noLog:'Noch keine Einträge. Miss vor und nach dem Aufkleben und protokolliere beide Werte.',
- setsH:'Meine Sätze',setName:'Name des Satzes',setNew:'Neuer Satz',setRen:'Aktuellen umbenennen',setDel:'Aktuellen löschen',setHint:'Zeile antippen, um den Schläger im Rechner zu öffnen.',clubs:'Schläger',measured:'gemessen',active:'aktiv',sumLead:'Summe Bleiband',
+ setsH:'Meine Sätze',setName:'Name des Satzes',setNew:'Neuer Satz',setRen:'Aktuellen umbenennen',setDel:'Aktuellen löschen',setStd:'Fehlende Standardschläger ergänzen',std_added:n=>n?`${n} Schläger ergänzt.`:'Alle Standardschläger sind schon vorhanden.',setHint:'Zeile antippen, um den Schläger im Rechner zu öffnen.',clubs:'Schläger',measured:'gemessen',active:'aktiv',sumLead:'Summe Bleiband',
  gripH:'Griff-Rechner',gripIntro:'Was passiert mit dem Swingweight, wenn du einen schwereren Griff montierst? Ein schwererer Griff senkt das Swingweight.',gOld:'Gewicht jetziger Griff',gNewType:'Neuer Griff',gNew:'Gewicht neuer Griff',g_std:'Standard',g_mid:'Midsize',g_over:'Oversize / Jumbo',g_own:'Eigener Wert',gripNote:'Richtwerte: Standard ca. 50 g, Midsize ca. 62 g, Oversize/Jumbo ca. 72 g. Das genaue Gewicht steht meist auf der Verpackung.',before:'Vorher',after:'Nachher',leadAfter:'Bleiband danach bis',gripSet:'Ganzer Satz mit neuem Griff',
  drvH:'Driver-Gewichtsschrauben',drvIntro:'Statt Bleiband die Gewichtsschraube im Kopf tauschen. Gilt für den gewählten Schläger.',dOld:'Jetzige Schraube',dNew:'Neue Schraube',dPos:'Abstand Schraube vom Schlägerende',dReq:'Schraube für',
  expH:'Export',expIntro:'Satz und Protokoll als Datei speichern oder per E-Mail, WhatsApp usw. teilen.',xShareX:'Excel teilen (E-Mail …)',xXlsx:'Excel (.xlsx) speichern',xCsv:'CSV speichern',xCopy:'CSV kopieren',xScope:'Umfang',sc_cur:'Aktueller Satz',sc_all:'Alle Sätze',bakH:'Datensicherung',bakIntro:'Alle Daten liegen nur auf diesem Gerät. Sicherung speichern, um sie auf ein neues Handy zu übertragen.',bSave:'Sicherung speichern',bLoad:'Sicherung laden',instH:'Auf dem Handy installieren',inst:'Android/Chrome: Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“. Danach läuft die App auch offline.',
@@ -19,7 +19,7 @@ de:{sw:'Swingweight',lead:'Bleiband bis',newbp:'Kontrolle: neuer Balancepunkt',c
  x_saved:'Datei gespeichert.',x_copied:'CSV in die Zwischenablage kopiert.',x_fail:'Speichern wird hier blockiert. Nutze „CSV kopieren“ oder öffne die installierte App.',x_noShare:'Teilen wird von diesem Browser nicht unterstützt – Datei wird stattdessen gespeichert.',b_loaded:'Sicherung geladen.',b_bad:'Die Datei ist keine gültige Sicherung.',confirmDel:'Wirklich löschen? Nochmal tippen zum Bestätigen.',
  newSet:'Neuer Satz',mySet:'Mein Satz',newClub:'Neuer Schläger',date:'Datum',sheetSet:'Satz',sheetLog:'Protokoll',set:'Satz',diff:'Differenz Punkte',leadG:'Bleiband'},
 en:{sw:'Swingweight',lead:'Lead tape to',newbp:'Check: new balance point',club:'Club',name:'Name',weight:'Total weight',bp:'Balance point from grip end',len:'Club length',target:'Target',addClub:'+ Club',delClub:'Delete club',logH:'Log',kind:'Type',note:'Note',logAdd:'Log measurement',k_before:'Before',k_after:'After',k_meas:'Measurement',noLog:'No entries yet. Measure before and after taping and log both.',
- setsH:'My sets',setName:'Set name',setNew:'New set',setRen:'Rename current',setDel:'Delete current',setHint:'Tap a row to open the club in the calculator.',clubs:'clubs',measured:'measured',active:'active',sumLead:'Total lead tape',
+ setsH:'My sets',setName:'Set name',setNew:'New set',setRen:'Rename current',setDel:'Delete current',setStd:'Add missing standard clubs',std_added:n=>n?`${n} clubs added.`:'All standard clubs are already there.',setHint:'Tap a row to open the club in the calculator.',clubs:'clubs',measured:'measured',active:'active',sumLead:'Total lead tape',
  gripH:'Grip calculator',gripIntro:'What happens to swingweight when you fit a heavier grip? A heavier grip lowers swingweight.',gOld:'Current grip weight',gNewType:'New grip',gNew:'New grip weight',g_std:'Standard',g_mid:'Midsize',g_over:'Oversize / Jumbo',g_own:'Custom value',gripNote:'Typical: standard about 50 g, midsize about 62 g, oversize/jumbo about 72 g. The exact weight is usually on the package.',before:'Before',after:'After',leadAfter:'Lead tape after, to',gripSet:'Whole set with new grip',
  drvH:'Driver weight screws',drvIntro:'Swap the weight screw in the head instead of using lead tape. Applies to the selected club.',dOld:'Current screw',dNew:'New screw',dPos:'Screw distance from club end',dReq:'Screw for',
  expH:'Export',expIntro:'Save set and log as a file or share by email, WhatsApp etc.',xShareX:'Share Excel (email …)',xXlsx:'Save Excel (.xlsx)',xCsv:'Save CSV',xCopy:'Copy CSV',xScope:'Scope',sc_cur:'Current set',sc_all:'All sets',bakH:'Backup',bakIntro:'All data stays on this device only. Save a backup to move it to a new phone.',bSave:'Save backup',bLoad:'Load backup',instH:'Install on your phone',inst:'Android/Chrome: menu ⋮ → "Install app" or "Add to Home screen". The app then also works offline.',
@@ -98,8 +98,13 @@ function texts() {
 function clubOptions(sel) {
   return curSet().clubs.map(c => `<option value="${c.id}"${c.id === sel ? ' selected' : ''}>${esc(cname(c.name))}</option>`).join('');
 }
+function chips() {
+  const c = curClub();
+  $('chips').innerHTML = curSet().clubs.map(k => { const r = calc(k); return `<button class="chip" data-chip="${k.id}" aria-pressed="${c && k.id === c.id}"><b>${esc(cname(k.name))}</b><span>${r ? lab(r.idx) : '–'}</span></button>`; }).join('');
+  const on = $('chips').querySelector('[aria-pressed=true]'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
 function fillCalc() {
-  const c = curClub(); $('clubSel').innerHTML = clubOptions(c && c.id);
+  const c = curClub(); $('clubSel').innerHTML = clubOptions(c && c.id); chips();
   if (!c) return;
   $('cName').value = cname(c.name); $('cW').value = inW(c.w); $('cBp').value = inL(c.bp); $('cLen').value = inL(c.len); $('cTgt').value = c.tgt;
   outCalc(); logList();
@@ -132,7 +137,7 @@ function readCalc() {
   const c = curClub(); if (!c) return;
   c.w = fromW(parse($('cW').value)); c.bp = fromL(parse($('cBp').value)); c.len = fromL(parse($('cLen').value)); c.tgt = +$('cTgt').value;
   const nm = $('cName').value.trim(); if (nm && nm !== cname(c.name)) { c.name = nm; $('clubSel').innerHTML = clubOptions(c.id); }
-  save(); outCalc();
+  save(); outCalc(); const ch = $('chips').querySelector('[aria-pressed=true]'); if (ch) { const r = calc(c); ch.innerHTML = `<b>${esc(cname(c.name))}</b><span>${r ? lab(r.idx) : '–'}</span>`; }
 }
 function logList() {
   const c = curClub(), L = c ? c.log : [];
@@ -249,6 +254,8 @@ function all() { texts(); show(S.view || 'calc'); }
 document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.v)));
 document.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click', () => { S.unit = b.dataset.unit; save(); all(); }));
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { S.lang = b.dataset.lang; save(); all(); }));
+$('chips').addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if (!b) return; S.sel = b.dataset.chip; save(); fillCalc(); });
+$('setStd').addEventListener('click', () => { const s = curSet(), have = new Set(s.clubs.map(c => c.name)); let n = 0; const out = []; for (const [nm, l] of STD) { const ex = s.clubs.find(c => c.name === nm); if (ex) out.push(ex); else { out.push({ id: uid(), name: nm, len: l, w: null, bp: null, tgt: 33, log: [] }); n++; } } for (const c of s.clubs) if (!STD.some(x => x[0] === c.name)) out.push(c); s.clubs = out; save(); renderSets(); $('setTitle').textContent = s.name + ' – ' + t('std_added')(n); });
 $('clubSel').addEventListener('change', e => { S.sel = e.target.value; save(); fillCalc(); });
 ['cW', 'cBp', 'cLen', 'cName'].forEach(id => $(id).addEventListener('input', readCalc));
 $('cTgt').addEventListener('change', readCalc);
