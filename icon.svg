@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#141517"/>
+  <!-- gekreuzte Golfschläger -->
+  <g stroke-linecap="round">
+    <line x1="150" y1="118" x2="348" y2="372" stroke="#ff4f00" stroke-width="12"/>
+    <line x1="362" y1="118" x2="164" y2="372" stroke="#ff4f00" stroke-width="12"/>
+    <line x1="150" y1="118" x2="176" y2="151" stroke="#ff4f00" stroke-width="22"/>
+    <line x1="362" y1="118" x2="336" y2="151" stroke="#ff4f00" stroke-width="22"/>
+  </g>
+  <path d="M340 362 L378 380 Q388 386 382 396 L372 402 Q366 406 356 400 L330 380 Z" fill="#ff4f00"/>
+  <path d="M172 362 L134 380 Q124 386 130 396 L140 402 Q146 406 156 400 L182 380 Z" fill="#ff4f00"/>
+  <!-- Waage -->
+  <g fill="none" stroke="#e9eaec" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="256" y1="176" x2="256" y2="392"/>
+    <line x1="196" y1="402" x2="316" y2="402"/>
+    <line x1="136" y1="186" x2="376" y2="186"/>
+    <path d="M136 186 L104 276 M136 186 L168 276 M376 186 L344 276 M376 186 L408 276"/>
+    <path d="M96 276 Q136 318 176 276 Z" fill="#e9eaec"/>
+    <path d="M336 276 Q376 318 416 276 Z" fill="#e9eaec"/>
+  </g>
+  <circle cx="256" cy="170" r="16" fill="#e9eaec"/>
+  <circle cx="256" cy="170" r="7" fill="#ff4f00"/>
+</svg>
